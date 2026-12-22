@@ -176,3 +176,23 @@ def parse_size(text: str | None) -> Size | None:
     if quantity is None or pack_count is None:
         return None
     return Size(quantity.amount, quantity.unit, pack_count)
+
+
+def remove_size_text(text: str | None) -> str:
+    """Return the text with every size and pack phrase replaced by a space.
+
+    Used to get the product words of a title without "500 ML x 3" or
+    "(Pack of 2)" in them.
+    """
+    if not text:
+        return ""
+    for pattern in _PACK_PATTERNS:
+        text = pattern.sub(" ", text)
+    return _QUANTITY_RE.sub(" ", text)
+
+
+def describe_size(size: Size | None) -> str:
+    """Short readable form for reasons.csv, e.g. "500 ml x3"."""
+    if size is None:
+        return "unreadable"
+    return f"{size.amount} {size.unit} x{size.pack_count}"
