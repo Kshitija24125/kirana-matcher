@@ -1,0 +1,50 @@
+a_id,brand,name,size,price
+A001,Biscoo,Marie Biscuits,250 g,43.00
+A002,Brew House,Instant Coffee,50 g,145.00
+A003,Brew House,Instant Coffee,200 g,640.00
+A004,Brew House,Instant Coffee,100 g,325.00
+A005,Chaiwala Gold,Tea,250 g,110.00
+A006,Chaiwala Gold,Tea,500 g,235.00
+A007,ChocoMore,Milk Chocolate - Classic,150 g,160.00
+A008,ChocoMore,Milk Chocolate - Fruit & Nut,150 g,175.00
+A009,ChocoMore,Milk Chocolate - Classic,50 g,50.00
+A010,Crispo,Potato Chips - Magic Masala,90 g,33.00
+A011,Crispo,Potato Chips - Magic Masala,52 g,21.00
+A012,Crispo,Potato Chips - Cream & Onion,52 g,20.00
+A013,Crispo,Potato Chips - Classic Salted,90 g,33.00
+A014,Deccan Gold,Moong Dal,500 g,75.00
+A015,Deccan Gold,Moong Dal,1 kg,135.00
+A016,Deccan Gold,Toor Dal,1 kg,170.00
+A017,Deccan Gold,Toor Dal,500 g,85.00
+A018,Fizzo,Packaged Drinking Water,1 L,20.00
+A019,Fizzo,Packaged Drinking Water,2 L,38.00
+A020,Godavari Dairy,Curd,400 g,35.00
+A021,Godavari Dairy,Curd,1 kg,85.00
+A022,Godavari Dairy,Curd,200 g,15.00
+A023,Godavari Dairy,Paneer,200 g,90.00
+A024,Godavari Dairy,Paneer,500 g,230.00
+A025,Golconda Grains,Sona Masoori Rice,5 kg,350.00
+A026,Kisanpur,Besan,1 kg,110.00
+A027,Kisanpur,Besan,500 g,55.00
+A028,Kisanpur,Whole Wheat Atta,10 kg,595.00
+A029,Kisanpur,Whole Wheat Atta,1 kg,50.00
+A030,Krishna Valley,Buttermilk - Masala,200 ml,16.00
+A031,Krishna Valley,Buttermilk - Plain,200 ml,16.00
+A032,Krishna Valley,Toned Milk,1 L,50.00
+A033,Krishna Valley,Toned Milk,500 ml,27.00
+A034,Little Bloom,Baby Diapers Medium,20 pcs,285.00
+A035,Little Bloom,Baby Diapers Medium,42 pcs,620.00
+A036,Masalawala,Chilli Powder,100 g,38.00
+A037,Masalawala,Chilli Powder,500 g,210.00
+A038,Masalawala,Chilli Powder,200 g,70.00
+A039,Masalawala,Turmeric Powder,100 g,34.00
+A040,Masalawala,Turmeric Powder,200 g,65.00
+A041,Snowpeak,Toothpaste - Mint,100 g,85.00
+A042,Snowpeak,Toothpaste - Herbal,150 g,120.00
+A043,Snowpeak,Toothpaste - Herbal,100 g,85.00
+A044,Sparkle,Dishwash Liquid - Lemon,500 ml,110.00
+A045,Sparkle,Dishwash Liquid - Lime & Mint,1 L,225.00
+A046,Sparkle,Dishwash Liquid - Lime & Mint,500 ml,110.00
+A047,Suryakanti,Sunflower Oil,1 L,165.00
+A048,Tangy,Tomato Ketchup,1 kg,255.00
+A049,Tangy,Tomato Ketchup,500 g,115.00
