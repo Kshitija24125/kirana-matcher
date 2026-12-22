@@ -23,6 +23,7 @@ MATCH, NO_MATCH, REVIEW = "MATCH", "NO_MATCH", "REVIEW"
 CLEAN = "clean"
 EXTRA_WORDS = "extra_words"
 SIZE_UNREADABLE = "size_unreadable"
+PARTIAL_BRAND = "partial_brand"  # only some brand words in the title
 REJECTED = "rejected"
 
 
@@ -135,6 +136,14 @@ def compare(a: ListingA, b: ListingB) -> Candidate | None:
 
     if not brand_ok and not name_ok:
         return None
+    partial_brand = len(brand.unmatched) < len(a.brand_words)
+    if not brand_ok and name_ok and partial_brand and a.size and a.size == b.size:
+        # e.g. A "Bumble Bay", B "Bumble Gold": maybe the brand written short,
+        # maybe a sister brand. Name and size agree exactly, so a person decides.
+        return Candidate(
+            b, PARTIAL_BRAND,
+            f"name and size match, but brand words not in title: {' '.join(brand.unmatched)}{how}",
+        )
     if not brand_ok:
         missing = brand.unmatched or ["(A has no brand)"]
         return Candidate(b, REJECTED, f"brand words not in title: {' '.join(missing)}")
@@ -155,14 +164,14 @@ def compare(a: ListingA, b: ListingB) -> Candidate | None:
 
 # --- Deciding ----------------------------------------------------------------
 
-_ORDER = {CLEAN: 0, EXTRA_WORDS: 1, SIZE_UNREADABLE: 2, REJECTED: 3}
+_ORDER = {CLEAN: 0, EXTRA_WORDS: 1, SIZE_UNREADABLE: 2, PARTIAL_BRAND: 3, REJECTED: 4}
 
 
 def decide(a: ListingA, bs: list[ListingB]) -> Result:
     candidates = [c for c in (compare(a, b) for b in bs) if c is not None]
     candidates.sort(key=lambda c: _ORDER[c.verdict])
     clean = [c for c in candidates if c.verdict == CLEAN]
-    unsure = [c for c in candidates if c.verdict in (EXTRA_WORDS, SIZE_UNREADABLE)]
+    unsure = [c for c in candidates if c.verdict in (EXTRA_WORDS, SIZE_UNREADABLE, PARTIAL_BRAND)]
 
     if len(clean) == 1:
         return Result(a, MATCH, clean[0].b, decision="one clean candidate", candidates=candidates)

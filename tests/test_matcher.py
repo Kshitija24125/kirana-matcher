@@ -119,6 +119,33 @@ def test_extra_word_candidate_alone_is_review():
     assert res["A1"] == ("REVIEW", "", "")
 
 
+def test_partial_brand_with_same_name_and_size_is_review():
+    # A says "Bumble Bay", B says "Bumble Gold": maybe the same brand written short.
+    res = outcome([a("A1", "Bumble Bay", "Wild Honey", "500 g")],
+                  [b("B1", "Bumble Gold Wild Honey 500 g")])
+    assert res["A1"] == ("REVIEW", "", "")
+
+
+def test_partial_brand_is_ignored_when_a_clean_candidate_exists():
+    res = outcome(
+        [a("A1", "Bumble Bay", "Wild Honey", "500 g")],
+        [b("B1", "Bumble Gold Wild Honey 500 g"), b("B2", "Wild Honey (Bumble Bay), 500 gm")],
+    )
+    assert res["A1"][:2] == ("MATCH", "B2")
+
+
+def test_partial_brand_with_different_size_or_name_is_no_match():
+    res = outcome(
+        [a("A1", "Bumble Bay", "Wild Honey", "500 g")],
+        [
+            b("B1", "Bumble Gold Wild Honey 1 kg"),  # size differs
+            b("B2", "Bumble Gold Forest Honey 500 g"),  # name differs
+            b("B3", "Hive Hills Wild Honey 500 g"),  # no brand word at all
+        ],
+    )
+    assert res["A1"] == ("NO_MATCH", "", "")
+
+
 def test_different_variant_is_no_match():
     res = outcome([a("A1", "Sunny Grove", "Juice - Mango", "1 L")],
                   [b("B1", "Sunny Grove Juice - Orange 1 L")])
