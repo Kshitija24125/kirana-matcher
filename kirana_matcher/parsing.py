@@ -16,7 +16,8 @@ from decimal import Decimal, InvalidOperation
 # A plain number, optionally with thousands separators (1,000 or 1,29,999)
 # and a decimal part. The lookbehind stops us reading digits out of a word,
 # but allows a leading "x" so that "2x100g" still reads as 100 g.
-_NUMBER = r"(?<![a-wyzA-WYZ0-9_.])(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?"
+_NUMBER_BODY = r"(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?"
+_NUMBER = rf"(?<![a-wyzA-WYZ0-9_.]){_NUMBER_BODY}"
 
 
 def _to_decimal(text: str) -> Decimal | None:
@@ -30,8 +31,10 @@ def _to_decimal(text: str) -> Decimal | None:
 
 _CURRENCY = r"(?:₹|rs\.?|inr)"
 # "MRP" (or "M.R.P."), optional ":" and currency, then the number to ignore.
+# The number uses no lookbehind: it sits right after "MRP" or a currency, so a
+# glued "rs20" or "Rs.70" must still be read and removed as the MRP.
 _MRP = re.compile(
-    rf"m\.?r\.?p\.?\s*:?\s*(?:{_CURRENCY}\s*)?{_NUMBER}", re.IGNORECASE
+    rf"m\.?r\.?p\.?\s*:?\s*(?:{_CURRENCY}\s*)?{_NUMBER_BODY}", re.IGNORECASE
 )
 _CURRENCY_RE = re.compile(_CURRENCY, re.IGNORECASE)
 _PRICE_NUMBER = re.compile(_NUMBER)

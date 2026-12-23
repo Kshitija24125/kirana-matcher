@@ -34,6 +34,14 @@ DATA = Path(__file__).resolve().parent.parent / "data"
         ("M.R.P.: Rs. 70 Rs. 61", "61"),
         ("mrp 70, now 61", "61"),
         ("₹1,299", "1299"),
+        # MRP with the currency glued to the number
+        ("rs 18 (MRP rs20)", "18"),
+        ("rs 175 (MRP rs190)", "175"),
+        ("MRP inr70 | inr61", "61"),
+        ("MRP Rs.70 | Rs.61", "61"),
+        ("rs 18 (M.R.P rs20)", "18"),
+        # digits inside a word are not a price
+        ("Model B12 ₹61", "61"),
     ],
 )
 def test_parse_price(text, expected):
