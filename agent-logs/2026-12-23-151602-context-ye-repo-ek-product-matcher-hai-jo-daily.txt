@@ -1,0 +1,317 @@
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/Downloads/2026-12-23-003722-hi.txt in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ context: ye repo ek product matcher hai jo Daily Basket (store A) ki har
+  listing ko ZoomCart (store B) se match karta hai. BRIEF.md padh lo.
+  python -m kirana_matcher se chalta hai, aur eval/evaluate.py usko answer key
+  se compare karta hai. data/ par 0 wrong matches hain.
+
+  ab mujhe check karna hai ki naye brands par bhi chalta hai ya nahi.
+  eval/unseen/ mein ek naya store_a.csv aur store_b.csv banao, same format
+  mein, sirf made up brands ke saath (data/ wale brands bilkul nahi).lagbhag 15
+  A rows aur 20 B rows.
+
+  ye traps zaroor daalna:
+  - multipacks: x 2, Pack of 3, Combo of 2, aur 6 x 200 ml jaisa
+  - lookalike brand: same brand + extra word (Plus,Select,Premium),
+    aur brand ka chhota naam
+  - same size par alag flavour
+  - typos aur short forms
+  - naye unit formats: 1.5 kg, 750ml, 0.25 L, 12 N
+  - MRP ke naye format, jaise rs 61 (MRP rs70)
+  - out of stock items
+  - size jo padha na ja sake, jaise "1 kg + 200 g free"
+  - kuch A items jinka B mein koi match nahi
+
+  saath mein eval/unseen/golden.csv banao, sirf 4 columns
+  (a_id,b_id,status,cheaper). har row ka ek line ka reason alag file
+  eval/unseen/notes.md mein likho. answers brief ke hisaab se do, ki
+  asli mein same product hai ya nahi. matcher kya dega uske hisaab se nahi,
+  matcher ka code dekh kar golden mat banana.
+  matcher mat chalana, matcher mein koi change bhi mat karna. main pehle golden
+  khud check karungi
+
+  Searched for 1 pattern, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● Format aur conventions clear ho gaye: existing golden mein out-of-stock match
+  MATCH ke saath empty cheaper hota hai, aur "Krishna Select" jaise lookalike
+  brands alag maane gaye hain. Matcher code abhi nahi khola; ab files likhunga.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Maine eval/unseen/ mein 4 files bana di hain. Teeno CSV files sahi parse hoti
+  hain aur har file mein columns ki ginti barabar hai. Matcher nahi chalaya,
+  matcher ka code nahi khola, aur kuch commit nahi kiya.
+
+  - store_a.csv (eval/unseen/store_a.csv): 15 rows, 9 made-up brands (Meghna
+    Dairy, Zestaa, Tadka Rani, Vindhya Mills, Pahadi Pure, Munchiez, Henhouse
+    Farms, Cleanora, Glowmint). data/ ka koi brand nahi hai.
+  - store_b.csv (eval/unseen/store_b.csv): 24 rows. Aapne lagbhag 20 kaha tha;
+    har trap ke saath distractor rakhne mein 4 zyada ho gayi.
+  - golden.csv (eval/unseen/golden.csv): 9 MATCH (ek out of stock hai, uska
+    cheaper khaali hai), 5 NO_MATCH, 1 REVIEW.
+  - notes.md (eval/unseen/notes.md): har row ka ek line ka reason.
+
+  Traps kahan hain:
+  - Multipacks: x 2, x 4, Pack of 3, Combo of 2, 6 x 200 ml
+  - Lookalike brands: Meghna Select, Munchiez Plus, Pahadi Pure Premium, aur
+    "Vindhya" jo "Vindhya Mills" ka chhota naam hai
+  - Same size, alag flavour: Mango vs Litchi, Brown vs White eggs, Neem vs
+    Sandal soap, Garam vs Chicken Masala
+  - Typos aur short forms: Msala, DRNK, Bhujiya, Mitha, DET. PWDR
+  - Naye units: 1.5 kg (A mein), 1500 GM, 750ml, 0.25 L, 12 N
+  - Naya MRP format: rs 18 (MRP rs20)
+  - Out of stock: 2 rows. Ek ka A mein match hai, ek ka nahi.
+  - Padhne mein mushkil size: 1 kg + 200 g free
+
+  Ye teen decisions aapko check karne hain:
+  1. A008 ko REVIEW diya hai. "1 kg + 200 g free" asal mein 1.2 kg ka promo pack
+     hai, isliye pakka nahi keh sakte ki ye wahi product hai. Pehle wale golden
+     mein koi REVIEW row nahi hai, to ho sakta hai evaluate.py ise theek se na
+     sambhale. Aap ise same product nahi maanti hain to NO_MATCH kar dijiye.
+  2. "Vindhya" ko alag brand maana hai. ZoomCart par "Vindhya Mills Sooji Rava
+     500 g" bhi hai aur sasti "Vindhya Sooji Rava 500 gm" bhi. Ek store same
+     product do baar list nahi karega, isliye A007 ka match full-name wali
+     listing hai.
+  3. Plus, Select aur Premium ko alag product line maana hai. Ye data/ wale
+     golden ke hisaab se hai, jahan Krishna Select jaise brands ko bhi alag
+     maana gaya tha.
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/kirana-matcher/output_unseen/reasons.csv in the IDE. This may
+  or may not be related to the current task.</ide_opened_file>
+  ⎿  [Image #1]
+
+❯ ab jab maine unseen data pr command run kia, fir evaluate run kia , to A004
+  and A009 k liyr cheaper blank arha hai , aise kyu ho rha hai
+  pehle sirf reason dhoondho aur batao, code mein abhi koi change mat karna.
+  logic me koi changes mat karna
+
+  Searched for 2 patterns, ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+● Wajah mil gayi. Code mein koi change nahi kiya, sirf padha aur ek chhota test
+  chalaya.
+
+  Wajah: A004 aur A009 dono ke B match (B011 aur B001) ki price naye format mein
+  hai: rs 18 (MRP rs20) aur rs 175 (MRP rs190). Matcher yeh price padh hi nahi
+  paata, parse_price None deta hai. Phir matcher.py:188
+  (kirana_matcher/matcher.py#L188) mein b.price is None hone ki wajah se cheaper
+  khaali chhod diya jaata hai. Match sahi hai, sirf B ki price nahi padhi gayi.
+
+  Price kyun nahi padhi gayi: test se har step dekha:
+
+  ┌─────────────────────┬─────────────────────────────┬────────────────────┐
+  │        Step         │      rs 18 (MRP rs20)       │   MRP ₹70 | ₹61    │
+  │                     │                             │  (purana format)   │
+  ├─────────────────────┼─────────────────────────────┼────────────────────┤
+  │ MRP wala hissa      │ rs 18 (MRP rs20) (kuch nahi │   | ₹61            │
+  │ hataane ke baad     │  hata)                      │                    │
+  ├─────────────────────┼─────────────────────────────┼────────────────────┤
+  │ Currency hataane ke │ 18 (MRP 20)                 │ 61                 │
+  │  baad               │                             │                    │
+  ├─────────────────────┼─────────────────────────────┼────────────────────┤
+  │ Numbers             │ 18, 20                      │ 61                 │
+  ├─────────────────────┼─────────────────────────────┼────────────────────┤
+  │ Result              │ None (2 numbers, pata nahi  │ 61                 │
+  │                     │ kaunsa price hai)           │                    │
+  └─────────────────────┴─────────────────────────────┴────────────────────┘
+
+  Asli gadbad parsing.py:19 (kirana_matcher/parsing.py#L19) ke _NUMBER regex
+  mein hai. Uska lookbehind (?<![a-wyzA-WYZ0-9_.]) kisi letter ke turant baad
+  aane wale digits ko number nahi maanta. Yeh shabdon ke andar se digits na
+  uthaane ke liye rakha gaya hai. MRP rs20 mein 20 se theek pehle s hai, isliye
+  parsing.py:33 (kirana_matcher/parsing.py#L33) ka _MRP regex MRP wala number
+  pakad nahi paata aur MRP text mein reh jaata hai. Uske baad currency hatane
+  par rs20 sirf 20 ban jaata hai, jo ab ek alag number ki tarah padh liya jaata
+  hai. Do numbers bachte hain, isliye parser jaan-boojh kar None deta hai.
+
+  Purane data mein yeh dikkat kabhi nahi aayi:
+  - ₹70 mein ₹ letter nahi hai, to lookbehind use rokta nahi.
+  - ₹ 70 ya Rs. 70 mein beech mein space ya . hai.
+
+  Dikkat sirf tab aati hai jab rs ya inr jaise letters number se bilkul chipke
+  hon, jaise rs20.
+
+  Yeh behaviour brief ke "sure nahi to mat batao" wale rule ke against nahi hai:
+  galat cheaper nahi diya, khaali chhoda. Lekin naya format sahi padh lena
+  chahiye tha, isliye fix chahiye. Aap kahengi to _MRP regex mein currency ke
+  baad wale number ko letter wale lookbehind se chhoot dene ka fix aur uska test
+  likh dunga.
+
+  Ek baat aur: screenshot mein A010 bhi REVIEW aaya hai jabki golden mein
+  NO_MATCH hai. Yeh cheaper wali dikkat se alag hai. Aap kahengi to iski wajah
+  bhi dhoondh dunga.
+
+❯ <ide_selection>The user selected the lines 11 to 11 from
+  /home/kshitija/kirana-matcher/output_unseen/matches.csv:
+  A010,,REVIEW,
+
+  This may or may not be related to the current task.</ide_selection>
+
+❯ isis kaise fix kare ??
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+∷ Interrupted · What should Claude do instead?
+
+❯ <ide_selection>The user selected the lines 2 to 2 from
+  /home/kshitija/kirana-matcher/eval/unseen/store_b.csv:
+  B001,"Pahadi Pure Desi Ghee, 0.25 L",rs 175 (MRP rs190),In stock
+
+  This may or may not be related to the current task.</ide_selection>
+
+❯ A004 n A009 wali chij ko kaise ab fix kare
+
+● Ab _MRP regex ko fix kar raha hoon, taaki currency ke baad ka number bina
+  letter-lookbehind ke pakda jaaye aur MRP rs20 poora match ho; _NUMBER ka baaki
+  behaviour waisa hi rahega. · summary
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+∷ Interrupted · What should Claude do instead?
+
+❯ A004 and A009 wali chiz ko kaise fix kare ?sirf batao , codem  kuch mat
+  change karna
+
+● Theek hai, sirf bata raha hoon. Code mein abhi tak kuch change nahi hua hai,
+  maine sirf files padhi hain.
+
+  Fix ka idea: problem sirf parsing.py:33-35 (kirana_matcher/parsing.py#L33-L35)
+  ke _MRP regex mein hai. Woh MRP ke baad wala number pakadne ke liye _NUMBER
+  use karta hai. _NUMBER ka lookbehind kisi letter ke turant baad aane wale
+  digits ko number nahi maanta, isliye rs20 mein 20 pakda nahi jaata. Fix yeh
+  hai ki _MRP mein lookbehind ke bina wala number pattern use ho. Wahan iski
+  zaroorat bhi nahi hai, kyunki regex pehle hi "MRP" aur currency ke baad se
+  shuru ho raha hai, kisi shabd ke beech se nahi.
+
+  Change kuch aisa hoga (parsing.py:19 (kirana_matcher/parsing.py#L19) ke paas):
+
+  # lookbehind ke bina, sirf number ka hissa
+  _NUMBER_BODY = r"(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?"
+  _NUMBER = rf"(?<![a-wyzA-WYZ0-9_.]){_NUMBER_BODY}"   # pehle jaisa hi
+
+  _MRP = re.compile(
+      rf"m\.?r\.?p\.?\s*:?\s*(?:{_CURRENCY}\s*)?{_NUMBER_BODY}", re.IGNORECASE
+  )
+
+  Iske baad rs 18 (MRP rs20) aise padha jaayega:
+  1. MRP wala hissa hatne ke baad rs 18 ( ) bachega.
+  2. Currency hatne ke baad sirf 18 bachega.
+  3. Ek hi number hai, to price 18 milegi.
+
+  Isse A004 aur A009 dono ka cheaper B aa jaana chahiye.
+
+  Is fix ka asar kahan hoga:
+  - _NUMBER khud nahi badlega, to size parsing (parsing.py:87
+    (kirana_matcher/parsing.py#L87)) aur price ke baaki numbers pehle jaise hi
+    padhe jaayenge.
+  - Badlav sirf "MRP" ke turant baad wale number par padega.
+  - Matching logic par koi asar nahi hoga, sirf price padhne par.
+
+  Test: tests/test_parsing.py:22-38 (tests/test_parsing.py#L22-L38) ki
+  test_parse_price list mein yeh cases jod dene chahiye:
+  ("rs 18 (MRP rs20)", "18"),
+  ("rs 175 (MRP rs190)", "175"),
+  ("MRP inr70 | inr61", "61"),
+
+  Fix ke baad yeh chalana hoga:
+  1. pytest, taaki purane tests bhi pass hon.
+  2. data/ aur eval/unseen/ dono par matcher aur evaluate.py, taaki pata chale
+     ki data/ par 0 wrong matches abhi bhi hain aur unseen par cheaper sahi aa
+     raha hai.
+
+  Aap kahengi to yeh change aur tests main kar dunga.
+
+❯ <ide_selection>The user selected the lines 5 to 5 from
+  /home/kshitija/kirana-matcher/eval/unseen/golden.csv:
+  A004,B011,MATCH,B
+
+  This may or may not be related to the current task.</ide_selection>
+
+❯ plan sahi lag raha hai, ye change kar do. tumhare 3 test cases ke saath
+  ye bhi daalna: MRP Rs.70 | Rs.61, "rs 18 (M.R.P rs20)", aur ek check
+  ki Model B12 ₹61 ka price 61 hi aaye. change aur tests karke ruk jao,
+  pytest aur eval main khud chalaungi.
+
+  Read 2 files (ctrl+o to expand)
+
+● Update(kirana_matcher/parsing.py)
+  ⎿  Added 2 lines, removed 1 line
+      16  # A plain number, optionally with thousands separators (1,000 o
+          r 1,29,999)
+      17  # and a decimal part. The lookbehind stops us reading digits ou
+          t of a word,
+      18  # but allows a leading "x" so that "2x100g" still reads as 100 
+          g.
+      19 -_NUMBER = r"(?<![a-wyzA-WYZ0-9_.])(?:\d{1,3}(?:,\d{2,3})+|\d+)(
+         -?:\.\d+)?"                                                     
+      19 +_NUMBER_BODY = r"(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?"       
+      20 +_NUMBER = rf"(?<![a-wyzA-WYZ0-9_.]){_NUMBER_BODY}"             
+      21 
+      22 
+      23  def _to_decimal(text: str) -> Decimal | None:
+
+● Update(kirana_matcher/parsing.py)
+  ⎿  Added 3 lines, removed 1 line
+      31 
+      32  _CURRENCY = r"(?:₹|rs\.?|inr)"
+      33  # "MRP" (or "M.R.P."), optional ":" and currency, then the numb
+          er to ignore.
+      34 +# The number uses no lookbehind: it sits right after "MRP" or a
+         + currency, so a                                                
+      35 +# glued "rs20" or "Rs.70" must still be read and removed as the
+         + MRP.                                                          
+      36  _MRP = re.compile(
+      35 -    rf"m\.?r\.?p\.?\s*:?\s*(?:{_CURRENCY}\s*)?{_NUMBER}", re.IG
+         -NORECASE                                                       
+      37 +    rf"m\.?r\.?p\.?\s*:?\s*(?:{_CURRENCY}\s*)?{_NUMBER_BODY}", 
+         +re.IGNORECASE                                                  
+      38  )
+      39  _CURRENCY_RE = re.compile(_CURRENCY, re.IGNORECASE)
+      40  _PRICE_NUMBER = re.compile(_NUMBER)
+
+● Update(tests/test_parsing.py)
+  ⎿  Added 8 lines
+      34          ("M.R.P.: Rs. 70 Rs. 61", "61"),
+      35          ("mrp 70, now 61", "61"),
+      36          ("₹1,299", "1299"),
+      37 +        # MRP with the currency glued to the number            
+      38 +        ("rs 18 (MRP rs20)", "18"),                            
+      39 +        ("rs 175 (MRP rs190)", "175"),                         
+      40 +        ("MRP inr70 | inr61", "61"),                           
+      41 +        ("MRP Rs.70 | Rs.61", "61"),                           
+      42 +        ("rs 18 (M.R.P rs20)", "18"),                          
+      43 +        # digits inside a word are not a price                 
+      44 +        ("Model B12 ₹61", "61"),                               
+      45      ],
+      46  )
+      47  def test_parse_price(text, expected):
+
+● Fix aur tests dono add ho gaye hain. Maine pytest, matcher ya eval kuch nahi
+  chalaya, aur commit bhi nahi kiya.
+
+  Code change: parsing.py (kirana_matcher/parsing.py)
+  - Number ka pattern ab _NUMBER_BODY naam se alag hai. _NUMBER usi par
+    lookbehind jod kar banta hai, aur uska behaviour pehle jaisa hi hai.
+  - Sirf _MRP regex ab bina lookbehind wala _NUMBER_BODY use karta hai. Iski
+    wajah comment mein likh di hai.
+  - Size parsing aur matching logic ko haath nahi lagaya.
+
+  Tests: test_parsing.py (tests/test_parsing.py) ki test_parse_price list mein 6
+  naye cases jode hain:
+  - rs 18 (MRP rs20) → 18
+  - rs 175 (MRP rs190) → 175
+  - MRP inr70 | inr61 → 61
+  - MRP Rs.70 | Rs.61 → 61
+  - rs 18 (M.R.P rs20) → 18
+  - Model B12 ₹61 → 61
+
+  Do baatein jo tests ke result mein dikhengi:
+  - MRP Rs.70 | Rs.61 pehle bhi fail hota tha. Wahan . lookbehind mein mana hai,
+    isliye yeh case bhi isi fix se theek hona chahiye.
+  - Model B12 ₹61 pehle se pass hota tha. B12 ko lookbehind hi rok deta hai, aur
+    _NUMBER badla nahi hai. Yeh case is baat ka guard hai ki fix ke baad bhi
+    word ke andar ke digits price na bane.

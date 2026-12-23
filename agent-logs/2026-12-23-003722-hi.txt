@@ -1,0 +1,779 @@
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/kirana-matcher/data/store_b.csv in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ hi
+  ⎿  You've hit your weekly limit · resets 5:30pm (Asia/Kolkata)
+
+❯ Read BRIEF.md and both CSVs in data/. Don't write code yet.
+  1. List how the two stores write the same product differently.
+  2. List cases where listings look the same but are different products.
+  3. Propose a simple Python design in small steps.
+     A wrong match is much worse than no match. The tool must run offline
+     and work on brands and products it has never seen.
+
+  Listed 1 directory (ctrl+o to expand)
+
+● I treated your pasted text as the task. I read BRIEF.md and both CSVs and
+  haven't written any code.
+
+  1. How the two stores write the same product differently
+
+  Daily Basket (store A) is clean: brand, name and size each have their own
+  column. ZoomCart (store B) puts everything in one free-text title.
+
+  ┌────────────────┬────────────────────────────────────────────────────────┐
+  │   Difference   │               Examples from store_b.csv                │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Where the      │ At the front (Kisanpur Besan 500 gm), or in brackets   │
+  │ brand goes     │ after the name (Curd (Godavari Dairy), 1 KG, Marie     │
+  │                │ Biscuit (Biscoo))                                      │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Upper/lower    │ DECCAN GOLD MOONG DAL 500G, CHOCOMORE MILK CHOCOLATE   │
+  │ case           │ CLASSIC 50GM                                           │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Separators     │ |, , , -, or none. A's Milk Chocolate - Classic shows  │
+  │                │ up as Milk Chocolate Classic                           │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Word order     │ Cream & Onion Poatto Chips, Snowpeak Mint Toothpaste,  │
+  │                │ Plain Bttermilk                                        │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Typos          │ Poato, Pottao, Poatto, Bttermilk, Sunlower, DRIKING,   │
+  │                │ Whle                                                   │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Short forms    │ Pwdr = Powder, Liq = Liquid                            │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Spacing and    │ Tooth Paste vs Toothpaste, Biscuit vs Biscuits         │
+  │ plurals        │                                                        │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ How units are  │ g / gm / GM / G, with or without a space (50g, 1000    │
+  │ written        │ gm)                                                    │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Unit           │ 1 kg = 1000 gm = 1 KG; 1 L = 1000ml = 1 Ltr; 500 ml =  │
+  │ conversions    │ 0.5 LTR; 2 L = 2 LITRE = 2000 ML                       │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Count units    │ A writes 20 pcs, B writes 20N                          │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Price format   │ ₹81, ₹ 160, Rs. 62.00, INR 63.00, and MRP ₹70 | ₹61    │
+  │                │ (the second number is the actual selling price)        │
+  ├────────────────┼────────────────────────────────────────────────────────┤
+  │ Out of stock   │ Price is empty and availability says Currently         │
+  │                │ unavailable (B016, B031, B052, B058)                   │
+  └────────────────┴────────────────────────────────────────────────────────┘
+
+  2. Listings that look the same but are different products
+
+  These are the traps. A fuzzy-text matcher would get each one wrong.
+
+  a) Packs of 2 or 3. It's the same product at the same unit size, but sold as a
+  bundle. Store A only lists single packs, so none of these should match:
+  - (Pack of 2): B006 water, B047 tea
+  - - Combo of N: B005 chips, B011 toothpaste, B012 chilli, B023 chocolate
+  - x N: B036 dishwash, B037 toor dal, B039 coffee, B053 turmeric
+  - B006 is the worst one: 2000 ML (Pack of 2) turns into "2 L" after unit
+    conversion, which looks just like A019, but it's 4 L in total.
+
+  b) Same product line, different size:
+  - B002 rice 1000 gm vs A025 5 kg
+  - B003 Cream & Onion 90 g vs A012 52 g
+  - B008 Marie 500 g vs A001 250 g
+  - B019 oil 5 L vs A047 1 L
+  - B043 atta 5 kg (A only has 1 kg and 10 kg)
+
+  c) Sub-brands. There's one extra word, and it's a different product line:
+  - Sparkle Plus (B027) vs Sparkle (the real match is B021)
+  - BREW SELECT (B030) vs Brew House (the real match is B032)
+  - Krishna Select (B034) vs Krishna Valley (the real match is B013)
+  - GODAVARI PREMIUM (B001) vs Godavari Dairy (the real match is B048)
+  - CRISPO PLUS Magic Masala 52 g (B049): this is the only candidate for A011,
+    so a naive tool would accept it
+
+  d) Same size, different flavour or type:
+  - B010 Snowpeak Mint 150 g: A's 150 g toothpaste is Herbal
+  - B059 Fruit & Nut 50 g: A's 50 g chocolate is Classic
+  - B018 Sparkle Lemon 1 L: A's 1 L is Lime & Mint
+  - B054 Golconda Basmati vs Sona Masoori
+  - Plain vs Masala buttermilk, Moong vs Toor dal
+
+  e) Brand names that share a word. "Krishna", "Brew" and "Godavari" each appear
+  in two different brands. So "most of the brand words match" is not a safe
+  test.
+
+  The common thread: every trap is either a size/pack difference or an extra
+  word in B that A doesn't have. Both can be checked without knowing anything
+  about the products.
+
+  3. Proposed Python design (standard library only: csv, re, difflib)
+
+  The idea is hard checks first, then a strict word-by-word comparison, and
+  REVIEW whenever it's unclear. Each step can be built and tested on its own.
+
+  Step 0: Answer key. Save my hand-matching of all 49 A rows as
+  tests/expected.csv. This is test data only; the tool never reads it. By my
+  reading: 37 MATCH, 12 NO_MATCH (A001, A008, A010, A011, A013, A016, A017,
+  A018, A033, A035, A042, A046). Every trap above is a NO_MATCH or a non-chosen
+  candidate.
+
+  Step 1: Price parser. Take the last number in the B price field (so MRP ₹70 |
+  ₹61 gives 61). An empty price, or availability other than "In stock", means
+  not available. Unit tests for every format above.
+
+  Step 2: Size and pack parser. This is shared by A's size column and B's
+  titles.
+  - A regex finds number + unit and converts it to a base unit: g, ml or count
+    (kg→g, L/Ltr/litre→ml, pcs/pc/N/nos→count).
+  - A second regex finds multipliers (pack of N, combo of N, x N) and records a
+    pack count.
+  - It returns (quantity, unit, pack_count), or "unknown". Unknown never becomes
+    MATCH.
+
+  Step 3: Clean up the B title. Lowercase it, take the size and pack text out,
+  pull a brand out of brackets, drop punctuation and &, and split it into words.
+
+  Step 4: Hard gates. Any failure removes the candidate:
+  - Same unit type and exactly the same quantity after conversion
+  - Pack count is 1 on both sides
+  - Every word of A's brand appears in the B title (exact match; brand typos
+    aren't tolerated)
+
+  Step 5: Compare the name words both ways.
+  - Every A name word must be found in B. Allowed: an exact match,
+    plural/singular, joined words (tooth paste = toothpaste), a short form that
+    is a prefix or a same-first-letter subsequence (liq, pwdr), or a typo fix
+    with a similarity of at least about 0.8. Typo fixes only apply to words of 5
+    letters or more, because short words like Mint, Lime and Dal must match
+    exactly.
+  - Then the reverse check: every B word must be explained by A. Any leftover
+    word (plus, select, premium, basmati, mint) means reject. This one rule
+    catches categories c and d without a list of words.
+
+  Step 6: Decide.
+  - Exactly one candidate passes cleanly → MATCH.
+  - It passes only thanks to a borderline typo fix, or two or more candidates
+    pass → REVIEW.
+  - Nothing passes → NO_MATCH.
+  - Final pass: if one B listing is claimed by two A rows, both become REVIEW.
+
+  Step 7: Price comparison and output.
+  - cheaper is filled in only for a MATCH that's in stock. SAME means equal to
+    the paisa.
+  - Write matches.csv with exactly the four columns from the brief.
+  - Also write a reasons.csv, giving for each row the candidates and the check
+    that rejected each one. This makes REVIEW rows quick for a person to check,
+    and the matches easy to explain in the walkthrough.
+
+  Step 8: Testing.
+  - A script compares the output with tests/expected.csv and reports wrong
+    matches separately from missed matches. Wrong matches must be zero.
+  - Add a small made-up CSV pair with brands that don't exist (sub-brands,
+    combos, typos) to show the tool works on products it has never seen.
+
+  Decisions I'd write down in the README:
+  - B's selling price is the number after the MRP, not the MRP.
+  - N counts as pieces.
+  - A typo fix is enough for a MATCH only on longer words; otherwise it's
+    REVIEW.
+  - Any extra word in a B title blocks a match. A's columns are treated as the
+    reference, so B can't add meaning that A doesn't have.
+
+  If you're happy with this, I'd start with Steps 0–2.
+
+❯ /autocompact auto model
+  ⎿  Autocompact is on auto, near 400k, for Opus 5.5 · other models keep what they had
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/kirana-matcher/data/store_b.csv in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ 1. Skip Step 0. I already made my own answer key (golden.csv) by hand
+     and will add it later for evaluation. Don't create one.
+  2. Price: don't just take the last number. Other sites may write
+     ₹61 (MRP ₹70). Ignore any number that follows "MRP" and use what's
+     left. An empty or unreadable price gives None.
+  3. pack counts must be equal on both sides, not both 1.
+     Another dataset may have multipacks in store A too.
+  4. Leftover words in the B title: if another candidate passes cleanly,
+     ignore the one with leftover words. If no candidate passes cleanly but
+     one fails only because of leftover words, return REVIEW, not NO_MATCH.
+     Unseen data may have harmless extra words like pouch or new.
+  5. If the size can't be parsed but everything else matches, return REVIEW.
+
+  Now build only Steps 1 and 2, with pytest tests. No matching yet.
+  - Size: convert to g, ml or pieces (1 kg = 1000 g, 0.5 LTR = 500 ml,
+    20N = 20 pcs)
+  - Pack count: x 2, Pack of 2, Combo of 3, 6 x 200 ml; default 1
+  - In stock only if availability says "In stock", ignoring case
+  - If something can't be parsed, return None. Never guess.
+  - Don't hardcode any brand or product word from the data.
+    Stop after that so I can review.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● pytest isn't installed. I'll write the code first, then set it up in a local
+  .venv.
+
+● Write(kirana_matcher/__init__.py)
+  ⎿  Wrote 1 line to kirana_matcher/__init__.py
+      1 """Match grocery listings between two stores."""
+
+● Write(kirana_matcher/parsing.py)
+  ⎿  Wrote 168 lines to kirana_matcher/parsing.py
+       1 """Parse prices, availability, sizes and pack counts from listin
+         g text.
+       2
+       3 Every parser returns None when it cannot read its input with cer
+         tainty.
+       4 None means "unknown", and the matcher must never treat unknown a
+         s a match.
+       5 Nothing here knows about specific brands or products.
+       6 """
+       7
+     … +161 lines (ctrl+o to expand)
+
+● I left a messy line in the third pack pattern. Fixing it now, and also two
+  edge cases: Rs.62 with no space, and 2x100g with no spaces.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the tests:
+
+● Write(tests/test_parsing.py)
+  ⎿  Wrote 222 lines to tests/test_parsing.py
+       1 import csv
+       2 from decimal import Decimal
+       3 from pathlib import Path
+       4
+       5 import pytest
+       6
+       7 from kirana_matcher.parsing import (
+       8     Quantity,
+       9     Size,
+      10     is_in_stock,
+     … +212 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 87 tests pass. Here's a quick look at what every B row parses to:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Every value is correct, but Decimal.normalize() prints 200 as 2E+2.
+  Comparisons still work, but it would be confusing in reasons.csv later. Fixing
+  that:
+
+● Update(kirana_matcher/parsing.py)
+  ⎿  Added 1 line, removed 1 line
+      135          amount = number * factor
+      136          if base == "pcs" and amount != amount.to_integral_valu
+           e():
+      137              return None
+      138 -        found.add(Quantity(amount.normalize(), base))         
+      138 +        found.add(Quantity(_tidy(amount), base))              
+      139      if len(found) != 1:
+      140          return None
+      141      return found.pop()
+
+● Update(kirana_matcher/parsing.py)
+  ⎿  Added 7 lines
+      118      pack_count: int
+      119 
+      120 
+      121 +def _tidy(amount: Decimal) -> Decimal:                        
+      122 +    """Drop trailing zeros without scientific notation: 500.0 
+          +-> 500, 1.50 -> 1.5."""                                       
+      123 +    if amount == amount.to_integral_value():                  
+      124 +        return amount.quantize(Decimal(1))                    
+      125 +    return amount.normalize()                                 
+      126 +                                                              
+      127 +                                                              
+      128  def parse_quantity(text: str | None) -> Quantity | None:
+      129      """Return the single size in the text, converted to g, ml 
+           or pcs.
+      130 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've built Steps 1 and 2 with pytest tests, and all 87 tests pass. There's no
+  matching code yet, and I haven't committed anything.
+
+  Files
+  - kirana_matcher/parsing.py has the parsers:
+    - parse_price reads the selling price.
+    - is_in_stock reads the availability column.
+    - parse_quantity returns the size in g, ml or pcs.
+    - parse_pack_count returns how many packs are sold together, 1 if nothing
+      says otherwise.
+    - parse_size returns size and pack count together, or None if either is
+      unreadable.
+  - tests/test_parsing.py has the tests. They also check that every row in both
+    CSVs parses and that a B price is present exactly when the item is in stock.
+  - pytest is installed in .venv/, which is already in .gitignore. Run the tests
+    with .venv/bin/python -m pytest.
+
+  All 62 B rows parse, and I checked every result by eye. For example, B006
+  reads as 2000 ml in a pack of 2, B036 as 500 ml in a pack of 3, B045 as 20
+  pcs, and B035 as 500 ml. Nothing in the code names a brand or product.
+
+  Calls I made that you didn't specify. Each one sends a case to None, never to
+  a guess:
+
+  1. Price: after removing MRP numbers, exactly one number must be left. ₹61 ₹55
+     gives None. A price of 0 also gives None.
+  2. Pack word without a count: Value Pack, Multipack, a bare Combo or Pack of
+     two give None instead of 1. This is the strictest call: with your rule 5,
+     those listings will become REVIEW, not MATCH.
+  3. Two different sizes: 1 kg + 200 g free gives None. The same size written
+     twice, as in 1 L (1000 ml), is fine.
+  4. Two pack signals that disagree: (Pack of 2) x 3 gives None.
+  5. Stray multiplier: an x 2 that isn't right next to a size gives None.
+  6. In stock means exactly "in stock", ignoring case and spaces. So In stock -
+     2 left counts as not in stock. Tell me if you'd rather check that the text
+     starts with "in stock".
+  7. Two extras: I also accept set of N as a pack form, and 2x100g written
+     without spaces.
+  8. Exact numbers: prices and amounts use Decimal rather than float, so the
+     SAME price check later compares exactly to the paisa.
+
+  Your points 3–5 are about matching (Steps 4–6), so none of them are built yet.
+  Your answer key golden.csv isn't referenced anywhere yet.
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/kirana-matcher/BRIEF.md in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ steps 3 to 7 from your plan. I want to run it like:
+  python -m kirana_matcher <store_a.csv> <store_b.csv> <output_dir>
+
+  things I want it to follow:
+  - size, unit and pack count should be exactly same, no approx
+  - if you can't read the size from a B title but brand and name match,
+    give REVIEW. if brand/name also don't match then NO_MATCH
+  - if a B title has extra words like plus or select, skip it when
+    there is another clean candidate. if that is the only one, give REVIEW
+  - if 2 clean candidates come up, or the same B listing gets matched to
+    two A rows, make it REVIEW
+  - b_id only for MATCH rows
+  - cheaper only when it is a MATCH, B is in stock and both prices are
+    there. missing price should not change the status
+  - it shouldn't crash if some value is missing or a file is empty
+  - no brand or product names in the code, and the matcher shouldn't use
+    any answer key. I willl evaluate separately
+
+  also make a reasons.csv showing the candidates and why each got rejected,
+  it'll help me check REVIEW rows. add tests with made up brands, not the
+  ones from data/.
+
+  before writing code, explain to me in 5-6 lines how you're turning a B
+  title into brand and name words. then build it, run on data/ and show
+  me matches.csv. stop there, I'll review.
+
+● How a B title becomes words
+
+  1. Cut out the size and pack text first (500 ML x 3, (Pack of 2), - Combo of
+     3), using the same patterns as the Step 2 parser.
+  2. Lowercase what's left, treat every non-letter and non-digit (|, ,, -, &,
+     brackets) as a space, and split it into an unordered bag of words. Brackets
+     don't need special handling: Curd (Godavari Dairy) and Godavari Dairy Curd
+     give the same bag.
+  3. I don't try to find the brand inside the B title. Instead I take A's brand
+     words and A's name words and remove each one from B's bag. Brand words may
+     only match exactly, as a plural, or as a split/joined word (choco more =
+     chocomore). Name words may also match as a short form (pwdr = powder, liq =
+     liquid) or with a one-letter typo (poato = potato). Typos are only allowed
+     on words of 5+ letters, and the first letter must agree.
+  4. Any A word that isn't found rejects that candidate.
+  5. Any B word left over (plus, select, premium, basmati) makes the candidate
+     "extra words". That candidate gets used only if nothing clean exists, and
+     then the row is REVIEW.
+
+  Building it now.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Write(kirana_matcher/words.py)
+  ⎿  Wrote 145 lines to kirana_matcher/words.py
+       1 """Split listing text into words and match one listing's words a
+         gainst another's.
+       2
+       3 Nothing here knows about specific brands or products: the rules
+         are about
+       4 spelling only (plurals, split words, short forms, one-letter typ
+         os).
+       5 """
+       6
+       7 from __future__ import annotations
+     … +138 lines (ctrl+o to expand)
+
+● Write(kirana_matcher/matcher.py)  ⎿  Wrote 242 lines to kirana_matcher/matcher.py
+      1 """Decide, for every store A listing, which store B listing is th
+        e same product.
+      2
+      3 A wrong match is much worse than no match, so a MATCH needs exact
+        ly one
+      4 clean candidate: brand and name words all found, the same size, u
+        nit and
+      5 pack count, and no unexplained words in the B title. Anything tha
+        t is
+      6 close but not certain becomes REVIEW.
+     … +236 lines (ctrl+o to expand)
+
+● Write(kirana_matcher/__main__.py)
+  ⎿  Wrote 33 lines to kirana_matcher/__main__.py
+       1 """Command line: python -m kirana_matcher <store_a.csv> <store_b
+         .csv> <output_dir>"""
+       2
+       3 import argparse
+       4 import sys
+       5 from collections import Counter
+       6
+       7 from .matcher import run
+       8
+       9
+     … +24 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● That's 37 MATCH, 1 REVIEW and 11 NO_MATCH. Let me check reasons.csv for the
+  trap rows:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The trap rows behave as intended. Now the tests, using made-up brands only:
+
+● Write(tests/test_words.py)
+  ⎿  Wrote 62 lines to tests/test_words.py
+      1 import pytest
+      2
+      3 from kirana_matcher.words import match_words, words
+      4
+      5
+      6 def test_words_drops_size_pack_and_punctuation():
+      7     assert words("Honey (Bumble Bay) | 500 GM - Combo of 2") == [
+        "honey", "bumble", "bay"]
+      8     assert words("ORANGE & MANGO JUICE 6 x 200 ml") == ["orange",
+         "mango", "juice"]
+     … +54 lines (ctrl+o to expand)
+
+● Write(tests/test_matcher.py)
+  ⎿  Wrote 241 lines to tests/test_matcher.py
+       1 """End-to-end matcher tests on made-up brands (none of them are
+         in data/)."""
+       2
+       3 import csv
+       4 import subprocess
+       5 import sys
+       6 from pathlib import Path
+       7
+       8 from kirana_matcher.matcher import match_all, run
+       9
+     … +232 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 125 tests pass. One test name undersells what it checks, so I'm renaming
+  it:
+
+● Update(tests/test_matcher.py)
+  ⎿  Added 1 line, removed 1 line
+      47      assert res["A3"] == ("MATCH", "B3", "SAME")
+      48 
+      49 
+      50 -def test_two_letter_typo_is_not_a_match():                     
+      50 +def test_short_forms_match_but_two_letter_typos_do_not():      
+      51      res = outcome([a("A1", "Nimbu Fresh", "Floor Cleaner", "500
+           ml")],
+      52                    [b("B1", "Nimbu Fresh Flr Clnr 500 ml")])
+      53      # "flr" is a short form of floor (consonants in order), "cl
+          nr" of cleaner.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've built Steps 3–7, run them on data/, and all 125 tests pass. Nothing is
+  committed.
+
+  Run it: python -m kirana_matcher data/store_a.csv data/store_b.csv output
+  gives 37 MATCH, 1 REVIEW and 11 NO_MATCH.
+
+  Files
+  - kirana_matcher/words.py turns text into words and matches them.
+  - kirana_matcher/matcher.py checks each pair, picks the result and writes both
+    CSVs.
+  - kirana_matcher/__main__.py is the command line.
+  - tests/test_words.py and tests/test_matcher.py use made-up brands only
+    (Bumble Bay, Tarawood, Kavya and so on).
+
+  The matcher doesn't read any answer key, and no brand or product name from the
+  data appears in the code. The one place data rows appear is
+  tests/test_parsing.py from Step 2, which checks every row's size and price can
+  be read.
+
+  output/matches.csv
+
+  a_id,b_id,status,cheaper
+  A001,,NO_MATCH,
+  A002,B009,MATCH,A
+  A003,B029,MATCH,B
+  A004,B032,MATCH,SAME
+  A005,B056,MATCH,A
+  A006,B052,MATCH,
+  A007,B060,MATCH,SAME
+  A008,,NO_MATCH,
+  A009,B044,MATCH,B
+  A010,,NO_MATCH,
+  A011,,REVIEW,
+  A012,B033,MATCH,SAME
+  A013,,NO_MATCH,
+  A014,B055,MATCH,B
+  A015,B028,MATCH,A
+  A016,,NO_MATCH,
+  A017,,NO_MATCH,
+  A018,,NO_MATCH,
+  A019,B057,MATCH,A
+  A020,B046,MATCH,A
+  A021,B025,MATCH,A
+  A022,B040,MATCH,B
+  A023,B048,MATCH,B
+  A024,B026,MATCH,B
+  A025,B015,MATCH,A
+  A026,B038,MATCH,A
+  A027,B004,MATCH,A
+  A028,B051,MATCH,SAME
+  A029,B022,MATCH,A
+  A030,B062,MATCH,A
+  A031,B013,MATCH,B
+  A032,B016,MATCH,
+  A033,,NO_MATCH,
+  A034,B045,MATCH,A
+  A035,,NO_MATCH,
+  A036,B042,MATCH,B
+  A037,B061,MATCH,B
+  A038,B050,MATCH,A
+  A039,B017,MATCH,A
+  A040,B007,MATCH,B
+  A041,B014,MATCH,SAME
+  A042,,NO_MATCH,
+  A043,B024,MATCH,A
+  A044,B035,MATCH,A
+  A045,B021,MATCH,A
+  A046,,NO_MATCH,
+  A047,B058,MATCH,
+  A048,B031,MATCH,
+  A049,B020,MATCH,B
+  The four MATCH rows with empty cheaper (A006, A032, A047, A048) are B listings
+  that are out of stock.
+
+  Things to look at when you review
+
+  1. "Select" and "Premium" listings come out NO_MATCH, not REVIEW. In Brew
+     Select, Krishna Select and Godavari Premium, the extra word replaces part
+     of A's brand, so A's brand words ("house", "valley", "dairy") aren't in the
+     title and the brand check fails. Only when A's brand is fully there plus
+     an extra word does it become extra_words and REVIEW. That's why Crispo Plus
+     makes A011 REVIEW. Sparkle Plus would too, but A045 has a clean candidate,
+     B021, so it's a MATCH. If you want brand-replacing words to go to REVIEW
+     as well, tell me.
+  2. Typos and short forms count as a clean MATCH. This applies to poatto,
+     bttermilk, whle, pwdr and liq. A typo can be at most one letter off, on
+     words of 5+ letters, with the same first letter, and every case is noted in
+     reasons.csv. You could make these REVIEW instead to be stricter, but about
+     8 good matches would then need a person.
+  3. A clean candidate wins over one whose size can't be read. Your rules didn't
+     cover this case.
+  4. A's size is read from name + size together, so a pack count written in A's
+     name (Soap (Pack of 3)) is counted.
+  5. Missing brand or name on an A row means NO_MATCH, because there's nothing
+     to confirm the product with.
+  6. A missing input file prints an error and exits with code 1. An empty file
+     produces a matches.csv with only the header row.
+
+  About reasons.csv: it has one line per A listing and each related B listing,
+  meaning one where A's brand or name words are in the title. Each line gives
+  both sizes, the verdict (chosen, clean, extra_words, size_unreadable or
+  rejected) and the reason. For example:
+  A011 REVIEW  B049  extra_words  extra words in title: plus
+  A018 NO_MATCH B006 rejected     size differs: A 1000 ml x1, B 2000 ml x2
+  A023 MATCH   B001  rejected     brand words not in title: dairy
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/2026-12-22-213529-hi.txt in the IDE. This may or may not be
+  related to the current task.</ide_opened_file>
+
+❯ 1. partial brand wala case, jaise "Brew Select" jab A mein "Brew House" hai:
+  agar koi clean candidate nahi hai, aur name aur size exactly same hain, toh
+  NO_MATCH ki jagah REVIEW do. agar clean candidate hai toh isko ignore karo,
+  jaise abhi ho raha hai. agar size ya name alag hai toh NO_MATCH hi rehne do.
+  naye data mein brand chhota likha ho sakta hai, aur main aise matches poori
+  tarah khona nahi chahti.
+  2. typos ko MATCH maanna theek hai, aise hi rehne do.
+     3 se 6 sab theek hain.
+
+  ye change karo, made up brands ke saath ek test add karo, aur data/ par
+  dobara chalao. data/ ka result change nahi hona chahiye. phir ruk jao.
+
+● Got it: for a partial brand, if there's no clean candidate and the name and
+  size are exactly the same, it should be REVIEW. I'm making the change.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Now the test with made-up brands. It covers all three cases: no clean
+  candidate, a clean candidate exists, and the size or name differs.
+
+● Update(tests/test_matcher.py)
+  ⎿  Added 27 lines
+      119      assert res["A1"] == ("REVIEW", "", "")
+      120 
+      121 
+      122 +def test_partial_brand_with_same_name_and_size_is_review():   
+      123 +    # A says "Bumble Bay", B says "Bumble Gold": maybe the sam
+          +e brand written short.                                        
+      124 +    res = outcome([a("A1", "Bumble Bay", "Wild Honey", "500 g"
+          +)],                                                           
+      125 +                  [b("B1", "Bumble Gold Wild Honey 500 g")])  
+      126 +    assert res["A1"] == ("REVIEW", "", "")                    
+      127 +                                                              
+      128 +                                                              
+      129 +def test_partial_brand_is_ignored_when_a_clean_candidate_exist
+          +s():                                                          
+      130 +    res = outcome(                                            
+      131 +        [a("A1", "Bumble Bay", "Wild Honey", "500 g")],       
+      132 +        [b("B1", "Bumble Gold Wild Honey 500 g"), b("B2", "Wil
+          +d Honey (Bumble Bay), 500 gm")],                              
+      133 +    )                                                         
+      134 +    assert res["A1"][:2] == ("MATCH", "B2")                   
+      135 +                                                              
+      136 +                                                              
+      137 +def test_partial_brand_with_different_size_or_name_is_no_match
+          +():                                                           
+      138 +    res = outcome(                                            
+      139 +        [a("A1", "Bumble Bay", "Wild Honey", "500 g")],       
+      140 +        [                                                     
+      141 +            b("B1", "Bumble Gold Wild Honey 1 kg"),  # size di
+          +ffers                                                         
+      142 +            b("B2", "Bumble Gold Forest Honey 500 g"),  # name
+          + differs                                                      
+      143 +            b("B3", "Hive Hills Wild Honey 500 g"),  # no bran
+          +d word at all                                                 
+      144 +        ],                                                    
+      145 +    )                                                         
+      146 +    assert res["A1"] == ("NO_MATCH", "", "")                  
+      147 +                                                              
+      148 +                                                              
+      149  def test_different_variant_is_no_match():
+      150      res = outcome([a("A1", "Sunny Grove", "Juice - Mango", "1 
+           L")],
+      151                    [b("B1", "Sunny Grove Juice - Orange 1 L")])
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Ho gaya. Ab partial brand wale case mein, agar koi clean candidate nahi hai
+  aur name aur size exactly same hain, to REVIEW aata hai. Clean candidate ho to
+  ye ignore ho jaata hai, aur size ya name alag ho to NO_MATCH hi rehta hai.
+  Saare 128 tests pass hain, aur data/ par matches.csv bilkul pehle jaisa hai
+  (diff se check kiya): 37 MATCH, 1 REVIEW, 11 NO_MATCH. Commit abhi kuch nahi
+  kiya hai.
+
+  Change: matcher.py (kirana_matcher/matcher.py) mein ek naya verdict
+  partial_brand hai. Ye tab lagta hai jab A ke brand ke kuch words B ke title
+  mein hain par sab nahi, aur name aur size exactly same hain.
+  - Iske liye A ke brand ka kam se kam ek word title mein hona zaroori hai.
+    Brand ka ek bhi word na ho (jaise "Hive Hills" vs "Bumble Bay"), to NO_MATCH
+    hi rehta hai.
+  - Size dono taraf padha jaana chahiye aur barabar hona chahiye. Agar size
+    padha nahi gaya, to ye rule nahi lagta.
+  - Title mein extra words hon (jaise "select"), tab bhi ye rule lagta hai.
+
+  data/ par asar: teen candidates ab reasons.csv mein partial_brand dikhte hain,
+  par teeno ke A rows ke paas clean candidate hai, isliye status nahi badla:
+  A004 MATCH  B030 (Brew Select)      → B032 chosen
+  A023 MATCH  B001 (Godavari Premium) → B048 chosen
+  A031 MATCH  B034 (Krishna Select)   → B013 chosen
+
+  Naye tests test_matcher.py (tests/test_matcher.py) mein hain, made-up brand
+  "Bumble Bay" ke saath:
+  - Sirf "Bumble Gold" wala candidate ho, name aur size same: REVIEW
+  - Clean "Bumble Bay" candidate bhi ho: MATCH clean wale se
+  - Size alag, name alag, ya brand ka koi word nahi: NO_MATCH
+
+❯ <ide_opened_file>The user opened the file
+  /home/kshitija/kirana-matcher/output/matches.csv in the IDE. This may or may
+  not be related to the current task.</ide_opened_file>
+
+❯ maine apni haath se banayi answer key eval/golden.csv mein rakh di hai.ek
+  eval/evaluate.py likho jo output/matches.csv ko isse compare kare auralag
+  alag print kare: wrong matches, missed matches, REVIEW count, aurgalat
+  cheaper values, rows ke saath. wrong matches sabse important hain.dono file
+  ke paths argument se bhi de sakun, taaki baad mein doosre testdata par bhi
+  chala sakun. compare karne se pehle spaces hata dena.matcher is file ko kabhi
+  nahi padhega, sirf evaluate.py. matcher meinkoi change mat karo, bas report
+  dikhao.
+
+  Listed 1 directory (ctrl+o to expand)
+
+● Golden file ka format matches.csv jaisa hi hai (37 MATCH, 12 NO_MATCH, koi
+  REVIEW nahi). Script likh raha hoon:
+
+● Write(eval/evaluate.py)
+  ⎿  Wrote 107 lines to eval/evaluate.py
+      1 """Compare a matches.csv with a hand-made answer key.
+      2
+      3     python eval/evaluate.py [matches.csv] [golden.csv]
+      4
+      5 Defaults: output/matches.csv and eval/golden.csv. Only this scrip
+        t reads the
+      6 answer key; the matcher never does.
+      7
+      8 Exit code 1 if there is any wrong match (the costly mistake), els
+        e 0.
+     … +99 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Script errors ko pakadta hai ya nahi, ye dekhne ke liye ek jaan-boojhkar
+  bigaadi copy par chala raha hoon, aur "right" count ka calculation bhi theek
+  kar raha hoon. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Maine eval/evaluate.py likh di hai, aur current output aapki golden.csv ke
+  hisaab se poora sahi hai. Matcher mein koi change nahi kiya, aur golden.csv
+  sirf evaluate.py padhti hai. Commit abhi nahi kiya.
+
+  Chalane ka tareeka:
+  python eval/evaluate.py                                 # output/matches.csv
+  vs eval/golden.csv
+  python eval/evaluate.py <matches.csv> <golden.csv>      # doosre test data ke
+  liye
+  Compare karne se pehle har value ke aage-peeche ke spaces hata diye jaate
+  hain. Koi bhi wrong match ho to exit code 1 aata hai, warna 0, taaki baad mein
+  script ya CI mein bhi use kar sako.
+
+  Report: output/matches.csv vs eval/golden.csv
+
+  rows: 49 in matches, 49 in golden
+  MATCH: 37 given, 37 right, 37 in golden
+
+  WRONG MATCHES (most important): 0
+  Missed matches (golden says MATCH, we did not): 0
+  REVIEW rows: 1
+    A011     got: REVIEW   b=-  cheaper=-   expected: NO_MATCH b=-  cheaper=-
+  Wrong cheaper (right match, wrong A/B/SAME): 0
+  Sirf ek row golden se alag hai: A011 ko golden NO_MATCH kehta hai, aur humne
+  REVIEW diya, kyunki uska akela candidate B049 "CRISPO PLUS" hai. Ye aapke
+  "extra words, akela candidate ho to REVIEW" wale rule se aaya hai, galti nahi
+  hai.
+
+  Script khud galtiyan pakadti hai, ye kaise check kiya: ek copy mein
+  jaan-boojhkar galtiyan daali aur spaces bhi add kiye. Script ne sab pakda:
+  - A001 aur A002 wrong matches mein aaye.
+  - A003 missed matches mein aaya.
+  - A004 wrong cheaper mein aaya.
+  - Hatayi hui row A049 "Rows in only one file" mein aayi.
+  - Exit code 1 aaya.
+
+  Galti kise maana jaata hai:
+  - Wrong match: humne MATCH diya, par golden mein us row ka match koi aur B
+    hai, ya golden MATCH nahi kehta. Golden mein REVIEW ho aur humne MATCH diya,
+    wo bhi wrong gina jaata hai.
+  - Missed match: golden MATCH kehta hai, par humne REVIEW ya NO_MATCH diya.
+  - Wrong cheaper: sirf un rows mein check hota hai jahan match sahi hai.
